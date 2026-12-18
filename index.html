@@ -214,7 +214,8 @@ const SKD=[
 {id:'ice',n:'Milk Shake',c:'#9fe8ff',d:'Rajada gelada que congela em volta. Maior e mais frequente por nível.'}];
 const SKMAX=5,need=l=>l*2;   // fragmentos para ir do nível l ao l+1
 const slotsFor=lv=>lv>=16?4:lv>=11?3:lv>=6?2:1;
-const STATS=[{id:'atk',n:'Ataque',d:'+12% de dano do ataque básico'},{id:'hp',n:'Vida',d:'+12 de vida máxima'},{id:'def',n:'Defesa',d:'-6% de dano recebido (até 60%)'},{id:'pow',n:'Poder',d:'+12% de dano dos adicionais'}];
+const STATS=[{id:'atk',n:'Ataque',d:'+12% de dano do ataque básico'},{id:'hp',n:'Vida',d:'+12 de vida máxima'},{id:'def',n:'Defesa',d:'-6% de dano recebido (até 60%)'},{id:'pow',n:'Poder',d:'+12% de dano dos adicionais'},{id:'spd',n:'Velocidade',d:'+6% de velocidade (até +48%)'}];
+const SCAP={def:10,spd:8};
 const MENU={hashi:'Combinado de sushi',orb:'Pizza',fur:'Hot Furacão',thu:'Thunderclap',ice:'Milk Shake'};
 const HE={
 chef:{n:'Chef Seven',spr:'hero',d:'Ataque: Espátula, vai e volta acertando tudo no caminho.',hp:115,spd:1.15,atk:'spat'},
@@ -237,7 +238,7 @@ if(!unl.has(sel))sel='chef';
 
 let S,state='menu',last=0,keys={},js=null,best=0;
 try{best=+localStorage.getItem('cz_best')||0}catch(e){}
-function newGame(){const h=HE[sel];S={hero:h,ba:20,bp:[],sauceAlt:0,tf:0,ta:0,tk:0,ft:60,tt:60,it:120,tor:[],bolts:[],rings:[],t:0,p:{x:0,y:0,hp:h.hp,max:h.hp,spd:h.spd,face:1,inv:0,walk:0},st:{dmg:10,bd:10,as:1,hashi:0,pierce:1,mag:44,orb:0,fur:0,thu:0,ice:0},sk:{hashi:{l:0,x:0},orb:{l:0,x:0},fur:{l:0,x:0},thu:{l:0,x:0},ice:{l:0,x:0}},eq:[],pts:0,stat:{atk:0,hp:0,def:0,pow:0},drops:[],kSince:0,pud:[],pt2:900,marks:[],oa:0,cc:0,ccT:0,cd:20,lv:1,xp:0,next:6,coins:0,kills:0,en:[],pr:[],co:[],fx:[],tx:[],ep:[],spawn:50,boss:null,bossDone:false,warned:false,shake:0,end:0,ph:0,pt:0,stage:'waves',clr:0}}
+function newGame(){const h=HE[sel];S={hero:h,ba:20,bp:[],sauceAlt:0,tf:0,ta:0,tk:0,ft:60,tt:60,it:120,tor:[],bolts:[],rings:[],t:0,p:{x:0,y:0,hp:h.hp,max:h.hp,spd:h.spd,face:1,inv:0,walk:0},st:{dmg:10,bd:10,as:1,hashi:0,pierce:1,mag:44,orb:0,fur:0,thu:0,ice:0},sk:{hashi:{l:0,x:0},orb:{l:0,x:0},fur:{l:0,x:0},thu:{l:0,x:0},ice:{l:0,x:0}},eq:[],pts:0,stat:{atk:0,hp:0,def:0,pow:0,spd:0},drops:[],kSince:0,pud:[],pt2:900,marks:[],oa:0,cc:0,ccT:0,cd:20,lv:1,xp:0,next:6,coins:0,kills:0,en:[],pr:[],co:[],fx:[],tx:[],ep:[],spawn:50,boss:null,bossDone:false,warned:false,shake:0,end:0,ph:0,pt:0,stage:'waves',clr:0}}
 newGame();
 
 const ringR=()=>Math.hypot(W,H)/2/SC+16;
@@ -501,13 +502,13 @@ const mb=$('mu');function setMute(m){muted=m;mb.textContent=m?'Mudo':'Som';mb.se
 setMute(muted);mb.addEventListener('click',()=>{initAudio();setMute(!muted)});
 
 function show(id){['menu','lvl','pause','over','rank','skp'].forEach(o=>$(o).classList.toggle('on',o===id))}
-function start(){initAudio();newGame();startPhase(0);state='play';js=null;show(null);$('hud').classList.add('on');$('bb').style.display='none';hud()}
-function statVal(id){const t=S.stat[id];return id==='atk'?'+'+Math.round(t*12)+'%':id==='hp'?S.p.max+' de vida':id==='def'?'-'+Math.min(60,t*6)+'% de dano':'+'+Math.round(t*12)+'%'}
-function renderLevel(){$('lvt').textContent='Subiu de nível! Nv '+S.lv;$('lvp').textContent=S.pts?('Você tem '+S.pts+(S.pts>1?' pontos':' ponto')+' para distribuir'):'Pontos distribuídos!';
-$('cards').innerHTML=STATS.map(t=>`<div class="srow"><div><b>${t.n}: ${statVal(t.id)}</b><small>${t.d}</small></div><button class="plus" data-s="${t.id}" aria-label="Aumentar ${t.n}" ${S.pts?'':'disabled'}>+</button></div>`).join('');
+function start(){initAudio();newGame();startPhase(0);state='play';js=null;show(null);$('hud').classList.add('on');$('bb').style.display='none';hud();S.pts=5;openLevel()}
+function statVal(id){const t=S.stat[id];return id==='atk'?'+'+Math.round(t*12)+'%':id==='hp'?S.p.max+' de vida':id==='def'?'-'+Math.min(60,t*6)+'% de dano':id==='spd'?'+'+t*6+'%':'+'+Math.round(t*12)+'%'}
+function renderLevel(){$('lvt').textContent=S.lv===1?'Monte seu herói!':'Subiu de nível! Nv '+S.lv;$('lvp').textContent=S.pts?('Você tem '+S.pts+(S.pts>1?' pontos':' ponto')+' para distribuir'):'Pontos distribuídos!';
+$('cards').innerHTML=STATS.map(t=>`<div class="srow"><div><b>${t.n}: ${statVal(t.id)}</b><small>${t.d}</small></div><button class="plus" data-s="${t.id}" aria-label="Aumentar ${t.n}" ${S.pts&&!(SCAP[t.id]&&S.stat[t.id]>=SCAP[t.id])?'':'disabled'}>+</button></div>`).join('');
 const sl=slotsFor(S.lv),nx=S.lv<6?6:S.lv<11?11:S.lv<16?16:0;$('lvs').textContent='Espaços de adicionais: '+sl+(nx?' (mais 1 no nível '+nx+')':' (máximo)');$('lvok').disabled=S.pts>0}
 function openLevel(){state='level';js=null;sfx('lvl');renderLevel();show('lvl')}
-$('cards').addEventListener('click',e=>{const b=e.target.closest('.plus');if(!b||state!=='level'||!S.pts)return;const id=b.dataset.s;if(id==='def'&&S.stat.def>=10)return;S.pts--;S.stat[id]++;if(id==='hp'){S.p.max+=12;S.p.hp=Math.min(S.p.max,S.p.hp+12)}sfx('coin');renderLevel();hud()});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.plus');if(!b||state!=='level'||!S.pts)return;const id=b.dataset.s;if(SCAP[id]&&S.stat[id]>=SCAP[id])return;S.pts--;S.stat[id]++;if(id==='hp'){S.p.max+=12;S.p.hp=Math.min(S.p.max,S.p.hp+12)}if(id==='spd')S.p.spd=S.hero.spd*(1+.06*S.stat.spd);sfx('coin');renderLevel();hud()});
 $('lvok').addEventListener('click',()=>{if(S.pts>0)return;state='play';show(null);hud()});
 let skPrev='play',slKey='';
 function updSlots(){const sl=slotsFor(S.lv),spare=SKD.some(d=>S.sk[d.id].l>0&&!S.eq.includes(d.id));const k=JSON.stringify([sl,S.eq,S.eq.map(id=>[S.sk[id].l,S.sk[id].x]),spare]);if(k===slKey)return;slKey=k;
