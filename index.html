@@ -204,7 +204,7 @@ const SKD=[
 {id:'thu',n:'Thunderclap',c:'#fff46b',d:'Raio que pula entre monstros. +2 saltos por nível.'},
 {id:'ice',n:'Milk Shake',c:'#9fe8ff',d:'Rajada gelada que congela em volta. Maior e mais frequente por nível.'}];
 const SKMAX=5,need=l=>l*2;   // fragmentos para ir do nível l ao l+1
-const slotsFor=lv=>lv>=16?4:lv>=11?3:lv>=7?2:1;
+const slotsFor=lv=>lv>=16?4:lv>=11?3:lv>=6?2:1;
 const STATS=[{id:'atk',n:'Ataque',d:'+12% de dano do ataque básico'},{id:'hp',n:'Vida',d:'+12 de vida máxima'},{id:'def',n:'Defesa',d:'-6% de dano recebido (até 60%)'},{id:'pow',n:'Poder',d:'+12% de dano dos adicionais'}];
 const MENU={hashi:'Combinado de sushi',orb:'Pizza',fur:'Hot Furacão',thu:'Thunderclap',ice:'Milk Shake'};
 const HE={
@@ -452,13 +452,13 @@ function start(){initAudio();newGame();startPhase(0);state='play';js=null;show(n
 function statVal(id){const t=S.stat[id];return id==='atk'?'+'+Math.round(t*12)+'%':id==='hp'?S.p.max+' de vida':id==='def'?'-'+Math.min(60,t*6)+'% de dano':'+'+Math.round(t*12)+'%'}
 function renderLevel(){$('lvt').textContent='Subiu de nível! Nv '+S.lv;$('lvp').textContent=S.pts?('Você tem '+S.pts+(S.pts>1?' pontos':' ponto')+' para distribuir'):'Pontos distribuídos!';
 $('cards').innerHTML=STATS.map(t=>`<div class="srow"><div><b>${t.n}: ${statVal(t.id)}</b><small>${t.d}</small></div><button class="plus" data-s="${t.id}" aria-label="Aumentar ${t.n}" ${S.pts?'':'disabled'}>+</button></div>`).join('');
-const sl=slotsFor(S.lv),nx=S.lv<7?7:S.lv<11?11:S.lv<16?16:0;$('lvs').textContent='Espaços de adicionais: '+sl+(nx?' (mais 1 no nível '+nx+')':' (máximo)');$('lvok').disabled=S.pts>0}
+const sl=slotsFor(S.lv),nx=S.lv<6?6:S.lv<11?11:S.lv<16?16:0;$('lvs').textContent='Espaços de adicionais: '+sl+(nx?' (mais 1 no nível '+nx+')':' (máximo)');$('lvok').disabled=S.pts>0}
 function openLevel(){state='level';js=null;sfx('lvl');renderLevel();show('lvl')}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.plus');if(!b||state!=='level'||!S.pts)return;const id=b.dataset.s;if(id==='def'&&S.stat.def>=10)return;S.pts--;S.stat[id]++;if(id==='hp'){S.p.max+=12;S.p.hp=Math.min(S.p.max,S.p.hp+12)}sfx('coin');renderLevel();hud()});
 $('lvok').addEventListener('click',()=>{if(S.pts>0)return;state='play';show(null);hud()});
 let skPrev='play',slKey='';
 function updSlots(){const sl=slotsFor(S.lv),spare=SKD.some(d=>S.sk[d.id].l>0&&!S.eq.includes(d.id));const k=JSON.stringify([sl,S.eq,S.eq.map(id=>[S.sk[id].l,S.sk[id].x]),spare]);if(k===slKey)return;slKey=k;
-const req=[1,7,11,16];let h='';for(let i=0;i<4;i++){const id=S.eq[i];if(i>=sl)h+=`<button class="sl lock" data-sl aria-label="Espaço liberado no nível ${req[i]}"><span>🔒</span><span>Nv${req[i]}</span></button>`;
+const req=[1,6,11,16];let h='';for(let i=0;i<4;i++){const id=S.eq[i];if(i>=sl)h+=`<button class="sl lock" data-sl aria-label="Espaço liberado no nível ${req[i]}"><span>🔒</span><span>Nv${req[i]}</span></button>`;
 else if(id){const k2=S.sk[id],d=SKD.find(z=>z.id===id),pr=k2.l>=SKMAX?100:k2.x/need(k2.l)*100;h+=`<button class="sl" data-sl style="border-color:${d.c}" aria-label="${d.n} nível ${k2.l}"><img src="${IURL[id]}" alt=""><span class="lvn">${k2.l}</span><span class="pg"><i style="width:${pr}%;background:${d.c}"></i></span></button>`}
 else h+=`<button class="sl emp${spare?' new':''}" data-sl aria-label="Equipar adicional">+</button>`}
 $('slots').innerHTML=h}
