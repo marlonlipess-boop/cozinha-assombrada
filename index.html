@@ -162,6 +162,7 @@ addEventListener('resize',resize);resize();
 const PAL={W:'#f4f1ea',w:'#c9c3b6',S:'#f0b98a',K:'#1b1420',R:'#e23b3b',B:'#3a2f45',Y:'#f2c14e',G:'#7dff6a',g:'#3d8a35',P:'#c9853f',O:'#ff8a5b',o:'#ffd0b8',D:'#6b3a24',d:'#e8d9b0',L:'#3f8f3a',M:'#2b1a1f',C:'#f5c542',c:'#7a4a10',k:'#5a5466',T:'#c98a5c',b:'#2a1a12',m:'#8a4524',U:'#d98b3a',J:'#3b5b8a',V:'#3fbf6a',v:'#23804a',E:'#ffc46b',Z:'#2f9c8f',I:'#9fe8ff',i:'#4fa8cc',H:'#2e1a12',h:'#5a3422',Q:'#d94f8c',q:'#8f2f5c',X:'#7a2fb0',x:'#3d1760'};
 const ART={
 hero:["...WWWW...","..WWWWWW..","..WwWWwW..","...wwww...","...SSSS...","..SKSSKS..","...SSSS...","...RRRR...","..WWWWWW..",".SWWWWWWS.","..WWWWWW..","..BB..BB..","..KK..KK.."],
+frost:["..iiiiii..",".iIiiiiIi.","iiiiiIiiii","IIIIIIIIII","MMMMMMMMMM","MIWMMMMWIM","MMMMKKMMMM","JJJJJJJJJJ",".iiiiiiii.","..I.II.I..","..i....i.."],
 fries:[".Y..Y.Y.Y.",".YY.YYY.Y.",".YYYYYYYY.","RRRRRRRRRR","RRGGRRGGRR","RRGKRRKGRR","RRRRRRRRRR","RRKKKKKKRR","RRKWKKWKRR",".RRRRRRRR.","..g....g..","..g....g.."],
 pizza:["PPPPPPPPPPP","PYYYYYYYYYP",".YRYYYYYRY.",".YYKYYYKYY.","..YYYRYYY..","..YYKKKYY..","...YYYYY...","...YRYYY...","....YYY....","....YY.....",".....Y....."],
 sushi:["..OOOOOO..",".OoOOoOOO.","OOOOOOOOOO","WWKKKKKKWW","WWKRKKRKWW","WWWWWWWWWW",".WWWWWWWW.","..W....W..","..K....K.."],
@@ -192,18 +193,19 @@ const TY={
 fries:{hp:16,spd:.5,dmg:7,r:5,puff:'#f2c14e'},
 pizza:{hp:13,spd:.78,dmg:6,r:5,ghost:1,puff:'#ffe7a8'},
 sushi:{hp:11,spd:1.05,dmg:6,r:4,puff:'#ff8a5b',shoot:1},
+frost:{hp:22,spd:.62,dmg:7,r:5,puff:'#9fe8ff',chill:1},
 kingfries:{spr:'b_rei',boss:1,n:'Rei Batata',hp:350,spd:.5,dmg:12,r:14,s:2.4,puff:'#f2c14e',summon:'fries',ab:['rain'],cd:230},
 bigpizza:{spr:'b_pizza',boss:1,ghost:1,n:'Pizza Família',hp:650,spd:.62,dmg:14,r:14,s:2.6,puff:'#ffe7a8',summon:'pizza',ab:['slices','rain'],cd:250},
-shogun:{spr:'b_shogun',boss:1,n:'Sushi Shogun',hp:1000,spd:.7,dmg:16,r:12,s:2.4,puff:'#ff8a5b',summon:'sushi',ab:['charge','fan','charge','slices'],cd:190},
-boss:{spr:'b_sombrio',boss:1,n:'Hambúrguer Sombrio',hp:1800,spd:.5,dmg:20,r:14,s:2.4,puff:'#9fe8ff',summon:'fries',ab:['breath','icefield','charge'],cd:200},
-supreme:{spr:'b_supremo',boss:1,n:'Hambúrguer Supremo',hp:3200,spd:.5,dmg:24,r:20,s:2.6,puff:'#b3123a',summon:'sushi',ab:['slam','meat','spiral','slam','breath','spiral'],cd:165}};
+shogun:{spr:'b_shogun',boss:1,n:'Sushi Shogun',hp:1400,spd:.7,dmg:16,r:12,s:2.4,puff:'#ff8a5b',summon:'sushi',ab:['charge','fan','charge','slices'],cd:170},
+boss:{spr:'b_sombrio',boss:1,n:'Hambúrguer Sombrio',hp:2500,spd:.5,dmg:20,r:14,s:2.4,puff:'#9fe8ff',summon:'frost',ab:['breath','icefield','charge'],cd:175},
+supreme:{spr:'b_supremo',boss:1,n:'Hambúrguer Supremo',hp:4400,spd:.5,dmg:24,r:20,s:2.6,puff:'#b3123a',summon:'sushi',ab:['slam','meat','spiral','slam','breath','spiral'],cd:145}};
 // Fases: cada uma tem ondas por WAVE segundos e depois um chefão
 const PH=[
 {n:'A Cozinha',mix:[['fries',1]],boss:'kingfries',hp:1,dmg:1,rate:72,min:44,grp:1,elite:0,floor:['#221929','#1b1422']},
-{n:'O Salão',mix:[['fries',.5],['pizza',.5]],boss:'bigpizza',hp:1.5,dmg:1.3,rate:58,min:32,grp:1,elite:.05,floor:['#2a1a1e','#22151a']},
-{n:'O Sushi Bar',mix:[['fries',.3],['pizza',.3],['sushi',.4]],boss:'shogun',hp:2.2,dmg:1.6,rate:50,min:26,grp:2,elite:.08,floor:['#16202a','#111a22']},
-{n:'O Freezer',mix:[['fries',.3],['pizza',.35],['sushi',.35]],boss:'boss',hp:3.1,dmg:2,rate:44,min:22,grp:2,elite:.1,floor:['#172630','#121e26']},
-{n:'Meia-noite',mix:[['fries',.3],['pizza',.3],['sushi',.4]],boss:'supreme',hp:4.3,dmg:2.5,rate:38,min:18,grp:3,elite:.13,floor:['#26121b','#1d0d14']}];
+{n:'O Salão',mix:[['pizza',1]],boss:'bigpizza',hp:1.5,dmg:1.3,rate:60,min:36,grp:1,elite:.05,floor:['#2a1a1e','#22151a']},
+{n:'O Sushi Bar',mix:[['sushi',1]],boss:'shogun',hp:2.1,dmg:1.5,rate:54,min:34,grp:1,elite:.07,floor:['#16202a','#111a22']},
+{n:'O Freezer',mix:[['frost',1]],boss:'boss',hp:2.6,dmg:1.8,rate:52,min:32,grp:1,elite:.08,floor:['#172630','#121e26']},
+{n:'Meia-noite',grad:['fries','pizza','sushi','frost'],mix:[['fries',1]],boss:'supreme',hp:3.2,dmg:2.1,rate:48,min:28,grp:1,elite:.1,floor:['#26121b','#1d0d14']}];
 const WAVE=45;
 
 // Adicionais: encontrados no chão (fragmentos). Nível sobe com fragmentos.
@@ -249,7 +251,7 @@ const ringR=()=>Math.hypot(W,H)/2/SC+16;
 function spawn(k,x,y,elite){const T=TY[k],P=PH[S.ph],m=T.boss?1:P.hp*(1+S.pt/70)*(elite?3:1),a=Math.random()*Math.PI*2,d=ringR();
 if(x===undefined){x=S.p.x+Math.cos(a)*d;y=S.p.y+Math.sin(a)*d}
 const e={k,T,x,y,hp:T.hp*m,mhp:T.hp*m,dmg:Math.round(T.dmg*P.dmg*(elite?1.3:1)),el:elite?1:0,sz:(T.s||1)*(elite?1.35:1),rr:T.r*(elite?1.3:1),kx:0,ky:0,h:0,ph:Math.random()*6,dc:200,dash:0,dx:0,dy:0,sc:90+Math.random()*120,sm:240};S.en.push(e);return e}
-function pick(){const mix=PH[S.ph].mix;let r=Math.random();for(const [k,w] of mix){if((r-=w)<=0)return k}return mix[0][0]}
+function pick(){const G2=PH[S.ph].grad;if(G2){const n=Math.min(G2.length,1+Math.floor(Math.min(1,S.pt/WAVE)*G2.length));return G2[Math.floor(Math.random()*n)]}const mix=PH[S.ph].mix;let r=Math.random();for(const [k,w] of mix){if((r-=w)<=0)return k}return mix[0][0]}
 function startPhase(i){S.ph=i;S.pt=0;S.stage='waves';S.warned=false;S.spawn=60;banner('FASE '+(i+1)+': '+PH[i].n.toUpperCase());sfx('lvl')}
 function puff(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=.6+Math.random()*1.8;S.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:20+Math.random()*20,c})}}
 function txt(x,y,s,c){S.tx.push({x,y,s,c,life:38})}
@@ -314,7 +316,7 @@ if(e.fz>0)e.fz-=f;if(e.slow>0)e.slow-=f;if(e.tt>0)e.tt-=f;if(e.th>0)e.th-=f;
 if(S.hero.thorns&&d<e.rr+8&&!(e.th>0)){e.hp-=3+S.st.bd*.15;e.h=6;e.th=24;const kb=e.T.boss?.2:3;e.kx-=dx/d*kb;e.ky-=dy/d*kb}
 if(!e.T.boss){if(d>RR*1.6){const a=Math.random()*6.28;e.x=p.x+Math.cos(a)*RR;e.y=p.y+Math.sin(a)*RR}}
 e.x+=e.kx*f;e.y+=e.ky*f;e.kx*=.8;e.ky*=.8;if(e.h>0)e.h-=f;if(e.oh>0)e.oh-=f;
-if(d<e.rr+5&&!(e.jmp>0)&&p.inv<=0&&S.end<=0&&S.stage!=='clear'){{const dd=Math.max(1,Math.round(e.dmg*(1-Math.min(.6,.06*S.stat.def))));p.hp-=dd;p.inv=32;S.shake=9;txt(p.x,p.y-10,'-'+dd,'#ff5a5a')}sfx('hurt')}}
+if(d<e.rr+5&&!(e.jmp>0)&&p.inv<=0&&S.end<=0&&S.stage!=='clear'){if(e.T.chill)p.slow=Math.max(p.slow||0,50);{const dd=Math.max(1,Math.round(e.dmg*(1-Math.min(.6,.06*S.stat.def))));p.hp-=dd;p.inv=32;S.shake=9;txt(p.x,p.y-10,'-'+dd,'#ff5a5a')}sfx('hurt')}}
 for(const m of S.marks){m.t-=f;if(m.t<=0){m.done=1;const hit=(m.x-p.x)**2+(m.y-p.y)**2<(m.r+3)**2;
 if(m.k==='slam'){S.shake=Math.max(S.shake,16);sfx('slam');S.rings.push({x:m.x,y:m.y,r:6,max:m.r+14,life:18,c:'#ff5a3a'});puff(m.x,m.y,'#b3123a',18);for(let i=0;i<12;i++)eshot(m.x,m.y,i*.5236,1.5,m.dmg*.4,'fire')}
 else{puff(m.x,m.y,m.k==='ice'?'#bff1ff':m.k==='fry'?'#f2c14e':'#8a4524',8);S.shake=Math.max(S.shake,3)}
