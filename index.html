@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
 <div id="hud"><div id="xpb"><div id="xpf"></div></div><div id="hpb"><div id="hpf"></div></div>
 <div class="row"><span id="lv" class="px">Nv 1</span><span id="tm" class="px">0:00</span><span id="cn" class="px"><img id="ci" alt=""><span id="cv">0</span></span><button id="mu" class="hb" aria-label="Som">Som</button><button id="pz" class="hb" aria-label="Pausar">II</button></div></div>
-<div id="slots" aria-label="Habilidades"></div>
+<div id="slots" aria-label="Adicionais"></div>
 <div id="bb"><div class="px" id="bbn">Chefão</div><div id="bbb"><div id="bbf"></div></div></div>
 <div id="ban" class="px"></div>
 
@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <div id="heroes" role="radiogroup" aria-label="Herói"></div>
 <form id="codef"><input id="code" placeholder="Código do pedido" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-label="Código do pedido"><button type="submit">Liberar</button></form>
 <p id="codemsg" role="status"></p>
-<p class="how">Arraste o dedo em qualquer lugar da tela para andar. Seu herói ataca sozinho quando os monstros chegam perto. Suba de nível para ganhar pontos de status e pegue espólios no chão para ganhar habilidades.</p>
+<p class="how">Arraste o dedo em qualquer lugar da tela para andar. Seu herói ataca sozinho quando os monstros chegam perto. Suba de nível para ganhar pontos de status e pegue fragmentos no chão para ganhar adicionais.</p>
 <button class="big" id="go">Jogar</button>
 <p id="best"></p>
 <button class="order" id="rankbtn" type="button">Ranking da semana</button>
@@ -139,7 +139,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .st b{display:block;font-family:"Press Start 2P";font-weight:400;font-size:17px;color:var(--gold);margin-bottom:6px}
 </style>
 <div id="lvl" class="ov"><div class="box"><h2 id="lvt">Subiu de nível!</h2><p class="sub" id="lvp"></p><div id="cards"></div><p class="note" id="lvs"></p><button class="big" id="lvok">Continuar</button></div></div>
-<div id="skp" class="ov"><div class="box"><h2>Habilidades</h2><p class="sub" id="sks"></p><div id="skl"></div><button class="big" id="skok">Voltar ao jogo</button></div></div>
+<div id="skp" class="ov"><div class="box"><h2>Adicionais</h2><p class="sub" id="sks"></p><div id="skl"></div><button class="big" id="skok">Voltar ao jogo</button></div></div>
 <div id="rank" class="ov"><div class="box"><h2>Ranking da semana</h2><p class="sub">De segunda a domingo. Os melhores ganham prêmio na Seven.</p>
 <ol id="rl"></ol><p id="me"></p><p class="note">Para retirar o prêmio, mostre esta tela no seu celular, no balcão da Seven.</p><button class="big" id="rclose" type="button">Voltar</button></div></div>
 <div id="pause" class="ov"><div class="box"><h2>Pausado</h2><p class="sub">Os monstros esperam por você.</p><button class="big" id="resume">Continuar</button></div></div>
@@ -196,16 +196,16 @@ const PH=[
 {n:'Meia-noite',mix:[['fries',.3],['pizza',.3],['sushi',.4]],boss:'supreme',hp:4.3,dmg:2.5,rate:38,min:18,grp:3,elite:.13,floor:['#26121b','#1d0d14']}];
 const WAVE=45;
 
-// Habilidades: encontradas no chão (espólios). Nível sobe com espólios.
+// Adicionais: encontrados no chão (fragmentos). Nível sobe com fragmentos.
 const SKD=[
 {id:'hashi',n:'Hashis voadores',c:'#e0a96d',d:'Hashis no monstro mais próximo, de longe. Mais hashis e perfuração por nível.'},
 {id:'orb',n:'Pizzas giratórias',c:'#f2c14e',d:'Pizzas giram em volta do herói. +1 pizza por nível.'},
 {id:'fur',n:'Hot Furacão',c:'#ffb36b',d:'Furacões de hot roll que puxam e machucam. Mais furacões por nível.'},
 {id:'thu',n:'Thunderclap',c:'#fff46b',d:'Raio que pula entre monstros. +2 saltos por nível.'},
 {id:'ice',n:'Milk Shake',c:'#9fe8ff',d:'Rajada gelada que congela em volta. Maior e mais frequente por nível.'}];
-const SKMAX=5,need=l=>l*2;   // espólios para ir do nível l ao l+1
+const SKMAX=5,need=l=>l*2;   // fragmentos para ir do nível l ao l+1
 const slotsFor=lv=>lv>=16?4:lv>=11?3:lv>=7?2:1;
-const STATS=[{id:'atk',n:'Ataque',d:'+12% de dano do ataque básico'},{id:'hp',n:'Vida',d:'+12 de vida máxima'},{id:'def',n:'Defesa',d:'-6% de dano recebido (até 60%)'},{id:'pow',n:'Poder',d:'+12% de dano das habilidades'}];
+const STATS=[{id:'atk',n:'Ataque',d:'+12% de dano do ataque básico'},{id:'hp',n:'Vida',d:'+12 de vida máxima'},{id:'def',n:'Defesa',d:'-6% de dano recebido (até 60%)'},{id:'pow',n:'Poder',d:'+12% de dano dos adicionais'}];
 const MENU={hashi:'Combinado de sushi',orb:'Pizza',fur:'Hot Furacão',thu:'Thunderclap',ice:'Milk Shake'};
 const HE={
 chef:{n:'Chef Seven',spr:'hero',d:'Ataque: Espátula, vai e volta acertando tudo no caminho.',hp:115,spd:1.15,atk:'spat'},
@@ -245,7 +245,7 @@ function applySk(){const L=id=>S.eq.includes(id)?S.sk[id].l:0,st=S.st,h=L('hashi
 st.hashi=Math.min(4,h);st.pierce=1+(h>=3?1:0)+(h>=5?1:0);st.orb=L('orb')?1+L('orb'):0;st.fur=Math.ceil(L('fur')/2);st.thu=L('thu');st.ice=L('ice');
 st.bd=10*(1+.12*S.stat.atk);st.dmg=10*(1+.12*S.stat.pow)*(1+.08*Math.max(0,0))}
 function gainSk(id){const k=S.sk[id],sd=SKD.find(q=>q.id===id);if(k.l===0){k.l=1;k.x=0;
-if(S.eq.length<slotsFor(S.lv)){S.eq.push(id);banner('Nova habilidade: '+sd.n+'!')}else banner(sd.n+' guardada! Toque nos espaços à direita.')}
+if(S.eq.length<slotsFor(S.lv)){S.eq.push(id);banner('Novo adicional: '+sd.n+'!')}else banner(sd.n+' guardado! Toque nos espaços à direita.')}
 else if(k.l<SKMAX){k.x++;if(k.x>=need(k.l)){k.x=0;k.l++;banner(sd.n+' subiu para o nível '+k.l+'!')}else txt(S.p.x,S.p.y-14,sd.n+' '+k.x+'/'+need(k.l),sd.c)}
 else{S.coins+=5;txt(S.p.x,S.p.y-14,'+5 moedas','#f5c542')}
 sfx('lvl');hud()}
@@ -452,7 +452,7 @@ function start(){initAudio();newGame();startPhase(0);state='play';js=null;show(n
 function statVal(id){const t=S.stat[id];return id==='atk'?'+'+Math.round(t*12)+'%':id==='hp'?S.p.max+' de vida':id==='def'?'-'+Math.min(60,t*6)+'% de dano':'+'+Math.round(t*12)+'%'}
 function renderLevel(){$('lvt').textContent='Subiu de nível! Nv '+S.lv;$('lvp').textContent=S.pts?('Você tem '+S.pts+(S.pts>1?' pontos':' ponto')+' para distribuir'):'Pontos distribuídos!';
 $('cards').innerHTML=STATS.map(t=>`<div class="srow"><div><b>${t.n}: ${statVal(t.id)}</b><small>${t.d}</small></div><button class="plus" data-s="${t.id}" aria-label="Aumentar ${t.n}" ${S.pts?'':'disabled'}>+</button></div>`).join('');
-const sl=slotsFor(S.lv),nx=S.lv<7?7:S.lv<11?11:S.lv<16?16:0;$('lvs').textContent='Espaços de habilidade: '+sl+(nx?' (mais 1 no nível '+nx+')':' (máximo)');$('lvok').disabled=S.pts>0}
+const sl=slotsFor(S.lv),nx=S.lv<7?7:S.lv<11?11:S.lv<16?16:0;$('lvs').textContent='Espaços de adicionais: '+sl+(nx?' (mais 1 no nível '+nx+')':' (máximo)');$('lvok').disabled=S.pts>0}
 function openLevel(){state='level';js=null;sfx('lvl');renderLevel();show('lvl')}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.plus');if(!b||state!=='level'||!S.pts)return;const id=b.dataset.s;if(id==='def'&&S.stat.def>=10)return;S.pts--;S.stat[id]++;if(id==='hp'){S.p.max+=12;S.p.hp=Math.min(S.p.max,S.p.hp+12)}sfx('coin');renderLevel();hud()});
 $('lvok').addEventListener('click',()=>{if(S.pts>0)return;state='play';show(null);hud()});
@@ -460,12 +460,12 @@ let skPrev='play',slKey='';
 function updSlots(){const sl=slotsFor(S.lv),spare=SKD.some(d=>S.sk[d.id].l>0&&!S.eq.includes(d.id));const k=JSON.stringify([sl,S.eq,S.eq.map(id=>[S.sk[id].l,S.sk[id].x]),spare]);if(k===slKey)return;slKey=k;
 const req=[1,7,11,16];let h='';for(let i=0;i<4;i++){const id=S.eq[i];if(i>=sl)h+=`<button class="sl lock" data-sl aria-label="Espaço liberado no nível ${req[i]}"><span>🔒</span><span>Nv${req[i]}</span></button>`;
 else if(id){const k2=S.sk[id],d=SKD.find(z=>z.id===id),pr=k2.l>=SKMAX?100:k2.x/need(k2.l)*100;h+=`<button class="sl" data-sl style="border-color:${d.c}" aria-label="${d.n} nível ${k2.l}"><img src="${IURL[id]}" alt=""><span class="lvn">${k2.l}</span><span class="pg"><i style="width:${pr}%;background:${d.c}"></i></span></button>`}
-else h+=`<button class="sl emp${spare?' new':''}" data-sl aria-label="Equipar habilidade">+</button>`}
+else h+=`<button class="sl emp${spare?' new':''}" data-sl aria-label="Equipar adicional">+</button>`}
 $('slots').innerHTML=h}
 $('slots').addEventListener('click',e=>{if(e.target.closest('[data-sl]'))openSk()});
-function renderSk(){const sl=slotsFor(S.lv),found=SKD.filter(d=>S.sk[d.id].l>0);$('sks').textContent='Equipadas: '+S.eq.length+' de '+sl+' espaços. Ache espólios no chão para ganhar e subir habilidades.';
+function renderSk(){const sl=slotsFor(S.lv),found=SKD.filter(d=>S.sk[d.id].l>0);$('sks').textContent='Equipados: '+S.eq.length+' de '+sl+' espaços. Ache fragmentos no chão para ganhar e subir adicionais.';
 $('skl').innerHTML=found.length?found.map(d=>{const k=S.sk[d.id],on=S.eq.includes(d.id),full=!on&&S.eq.length>=sl,pr=k.l>=SKMAX?100:k.x/need(k.l)*100;
-return `<div class="srow"><div><b><img src="${IURL[d.id]}" alt="" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:6px">${d.n} · Nv ${k.l}</b><small>${d.d}</small><div class="bar"><i style="width:${pr}%;background:${d.c}"></i></div><small>${k.l>=SKMAX?'Nível máximo':k.x+' de '+need(k.l)+' espólios para o nível '+(k.l+1)}</small></div><button class="eqb${on?' on':''}" data-k="${d.id}" ${full?'disabled':''}>${on?'Equipada':'Equipar'}</button></div>`}).join(''):'<p class="sub">Nenhuma habilidade ainda. Derrote monstros e pegue os espólios brilhantes no chão.</p>'}
+return `<div class="srow"><div><b><img src="${IURL[d.id]}" alt="" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:6px">${d.n} · Nv ${k.l}</b><small>${d.d}</small><div class="bar"><i style="width:${pr}%;background:${d.c}"></i></div><small>${k.l>=SKMAX?'Nível máximo':k.x+' de '+need(k.l)+' fragmentos para o nível '+(k.l+1)}</small></div><button class="eqb${on?' on':''}" data-k="${d.id}" ${full?'disabled':''}>${on?'Equipado':'Equipar'}</button></div>`}).join(''):'<p class="sub">Nenhum adicional ainda. Derrote monstros e pegue os fragmentos brilhantes no chão.</p>'}
 function openSk(){if(state!=='play'&&state!=='pause')return;skPrev=state;state='pause';js=null;renderSk();show('skp')}
 $('skl').addEventListener('click',e=>{const b=e.target.closest('.eqb');if(!b)return;const id=b.dataset.k,i=S.eq.indexOf(id);if(i>=0)S.eq.splice(i,1);else if(S.eq.length<slotsFor(S.lv))S.eq.push(id);sfx('orb');renderSk()});
 $('skok').addEventListener('click',()=>{state='play';show(null);hud()});
