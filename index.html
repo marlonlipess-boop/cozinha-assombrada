@@ -31,14 +31,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #xpb{height:6px;background:#2a1e36;border-radius:3px;overflow:hidden;margin-bottom:8px}
 #xpf{height:100%;width:0;background:#4fd1ff}
 .row{display:flex;align-items:center;gap:10px}
-#hpb{flex:1;max-width:150px;height:14px;background:#3a1418;border:2px solid #000;border-radius:3px;overflow:hidden}
+#hpb{height:6px;background:#3a1418;border-radius:3px;overflow:hidden;margin-bottom:8px}
 #hpf{height:100%;width:100%;background:var(--red)}
 #lv{font-size:10px;color:#4fd1ff}
 #tm{font-size:13px;margin-inline:auto;text-shadow:0 2px 0 #000}
 #cn{font-size:13px;color:var(--gold);display:flex;align-items:center;gap:6px;text-shadow:0 2px 0 #000}
 #cn img{width:18px;height:18px;image-rendering:pixelated}
 #mu{width:auto;padding:0 8px;font-size:9px}
-#slots{position:fixed;right:calc(8px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:8px;z-index:5}
+#slots{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(84px + env(safe-area-inset-top));display:none;flex-direction:column;gap:8px;z-index:5}
 #hud.on~#slots{display:flex}
 .sl{position:relative;width:52px;height:52px;border-radius:8px;border:2px solid #5a4a6e;background:rgba(20,12,28,.82);padding:0;color:var(--ink);font-family:"Press Start 2P";font-size:8px;display:flex;align-items:center;justify-content:center}
 .sl img{width:30px;height:30px;image-rendering:pixelated}
@@ -53,8 +53,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #bbf{height:100%;width:100%;background:#b3123a}
 #ban{position:fixed;left:0;right:0;top:30%;text-align:center;color:#ff5a4a;font-size:clamp(13px,4.2vw,20px);line-height:1.7;padding:0 16px;text-shadow:0 0 14px #000,0 3px 0 #000;opacity:0;transition:opacity .4s;pointer-events:none}
 </style>
-<div id="hud"><div id="xpb"><div id="xpf"></div></div>
-<div class="row"><div id="hpb"><div id="hpf"></div></div><span id="lv" class="px">Nv 1</span><span id="tm" class="px">0:00</span><span id="cn" class="px"><img id="ci" alt=""><span id="cv">0</span></span><button id="mu" class="hb" aria-label="Som">Som</button><button id="pz" class="hb" aria-label="Pausar">II</button></div></div>
+<div id="hud"><div id="xpb"><div id="xpf"></div></div><div id="hpb"><div id="hpf"></div></div>
+<div class="row"><span id="lv" class="px">Nv 1</span><span id="tm" class="px">0:00</span><span id="cn" class="px"><img id="ci" alt=""><span id="cv">0</span></span><button id="mu" class="hb" aria-label="Som">Som</button><button id="pz" class="hb" aria-label="Pausar">II</button></div></div>
 <div id="slots" aria-label="Habilidades"></div>
 <div id="bb"><div class="px" id="bbn">Chefão</div><div id="bbb"><div id="bbf"></div></div></div>
 <div id="ban" class="px"></div>
@@ -173,7 +173,7 @@ i_hashi:["......T..",".....TD.T","....TD.TD","...TD.TD.","..TD.TD..",".TD.TD..."
 i_fur:["..OOOO...",".Oo...O..","O..OOo.O.","O.O..O.O.","O.O.oO.O.","O..O...O.",".O....oO.","..OOOO...","........."],
 i_thu:["....YYY..","...YYC...","..YYC....",".YYYYYY..","....CYY..","...YYC...","..YC.....",".Y.......","........."],
 i_ice:[".....R...","....R....","..WWWW...",".WWWWWW..",".IIIIII..",".IiIIiI..","..IIII...","..IiiI...","...II...."],
-pudim:["..DDDDD..",".DUUUUUD.",".EEEEEEE.",".EEEEEEE.","EEEEEEEEE","EEEEEEEEE","wwwwwwwww",".wwwwwww."]};
+pudim:["...ggg...","...gGg...","...gGg...","gggGGGggg","gGGGGGGGg","gggGGGggg","...gGg...","...gGg...","...ggg..."]};
 function mk(rows,white){const h=rows.length,w=rows[0].length,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=white?'#fff':PAL[ch];x.fillRect(i,j,1,1)}}));return c}
 const SP={},SW={};for(const k in ART){SP[k]=mk(ART[k]);SW[k]=mk(ART[k],1)}
 const ICO={hashi:'i_hashi',orb:'orb',fur:'i_fur',thu:'i_thu',ice:'i_ice'},IURL={};for(const k in ICO){const c=SP[ICO[k]];IURL[k]=c.toDataURL()}
@@ -345,8 +345,8 @@ if(d<S.st.mag||c.m||S.end>0||S.stage==='clear'){c.m=1;const s=Math.min(d,3.4*f);
 S.co=S.co.filter(c=>!c.got);
 for(const q of S.drops){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1;if(d<9){q.got=1;gainSk(q.id);continue}if(d<S.st.mag*.8||S.stage==='clear'){const sp=Math.min(d,2.6*f);q.x+=dx/d*sp;q.y+=dy/d*sp}}
 S.drops=S.drops.filter(q=>!q.got);
-if(S.stage!=='clear'){S.pt2-=f;if(S.pt2<=0){S.pt2=1080+Math.random()*420;if(S.pud.length<2){const a=Math.random()*6.28,r=70+Math.random()*50;S.pud.push({x:Math.max(-250,Math.min(250,p.x+Math.cos(a)*r)),y:Math.max(-250,Math.min(250,p.y+Math.sin(a)*r)),ph:Math.random()*6,life:1500});txt(p.x,p.y-16,'Pudim no chão!','#ffc46b')}}}
-for(const q of S.pud){q.life-=f;const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<10&&S.end<=0){q.got=1;const hl=Math.round(p.max*.25);p.hp=Math.min(p.max,p.hp+hl);txt(p.x,p.y-12,'+'+hl,'#7dff6a');puff(q.x,q.y,'#ffc46b',10);sfx('coin')}}
+if(S.stage!=='clear'){S.pt2-=f;if(S.pt2<=0){S.pt2=1080+Math.random()*420;if(S.pud.length<2){const a=Math.random()*6.28,r=70+Math.random()*50;S.pud.push({x:Math.max(-250,Math.min(250,p.x+Math.cos(a)*r)),y:Math.max(-250,Math.min(250,p.y+Math.sin(a)*r)),ph:Math.random()*6,life:1500});txt(p.x,p.y-16,'Vida no chão!','#7dff6a')}}}
+for(const q of S.pud){q.life-=f;const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<10&&S.end<=0){q.got=1;const hl=Math.round(p.max*.25);p.hp=Math.min(p.max,p.hp+hl);txt(p.x,p.y-12,'+'+hl,'#7dff6a');puff(q.x,q.y,'#7dff6a',10);sfx('coin')}}
 S.pud=S.pud.filter(q=>!q.got&&q.life>0);
 if(S.ccT>0)S.ccT-=f;else S.cc=0;
 
@@ -378,7 +378,7 @@ else if(h%9===0){ctx.fillStyle='#120c18';ctx.fillRect(sx+3*SC,sy+3*SC,SC,6*SC);c
 
 for(const c of S.co)spr('coin',c.x,c.y,{dy:Math.sin(now*5+c.x)*.8});
 for(const q of S.drops){const sd=SKD.find(z=>z.id===q.id),qx=X(q.x),qy=Y(q.y)+Math.sin(now*4+q.ph)*2*SC;ctx.fillStyle=sd.c;ctx.globalAlpha=.28+.15*Math.sin(now*6+q.ph);ctx.beginPath();ctx.arc(qx,qy,8*SC,0,7);ctx.fill();ctx.globalAlpha=1;const ic=SP[ICO[q.id]];ctx.drawImage(ic,qx-ic.width*SC/2,qy-ic.height*SC/2,ic.width*SC,ic.height*SC)}
-for(const q of S.pud){const qx=X(q.x),qy=Y(q.y)+Math.sin(now*3+q.ph)*1.5*SC;if(q.life<300&&Math.floor(now*8)%2)continue;ctx.fillStyle='#ffc46b';ctx.globalAlpha=.25+.12*Math.sin(now*5+q.ph);ctx.beginPath();ctx.arc(qx,qy,9*SC,0,7);ctx.fill();ctx.globalAlpha=1;const ic=SP.pudim;ctx.drawImage(ic,qx-ic.width*SC/2,qy-ic.height*SC/2,ic.width*SC,ic.height*SC)}
+for(const q of S.pud){const qx=X(q.x),qy=Y(q.y)+Math.sin(now*3+q.ph)*1.5*SC;if(q.life<300&&Math.floor(now*8)%2)continue;ctx.fillStyle='#7dff6a';ctx.globalAlpha=.22+.12*Math.sin(now*5+q.ph);ctx.beginPath();ctx.arc(qx,qy,9*SC,0,7);ctx.fill();ctx.globalAlpha=1;const ic=SP.pudim;ctx.drawImage(ic,qx-ic.width*SC/2,qy-ic.height*SC/2,ic.width*SC,ic.height*SC)}
 S.en.sort((a,b)=>a.y-b.y);
 for(const e of S.en){const o={white:e.h>0,s:e.sz,flip:p.x<e.x,shadow:1};
 if(e.T.ghost){o.a=.82;o.dy=Math.sin(now*4+e.ph)*2;o.shadow=0}
