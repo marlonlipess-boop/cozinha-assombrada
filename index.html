@@ -74,6 +74,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hr b{font-family:"Press Start 2P";font-weight:400;font-size:9px;line-height:1.4}
 .hr small{color:var(--mut);font-size:12px}
 .hr[aria-checked=true]{border-color:var(--acc);background:#2c1a20}
+.hr .tb{font-family:"Press Start 2P";font-size:8px;line-height:1.4;color:#1a0b02;background:var(--gold);padding:3px 6px;border-radius:4px}
 .hr.lock{opacity:.75}.hr.lock img{filter:grayscale(1) brightness(.45)}.hr.lock small{color:var(--gold)}
 #codef{display:flex;gap:8px;margin:0 0 6px}
 #code{flex:1;font:16px "Pixelify Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;background:#120c18;color:var(--ink);border:2px solid #3b2b4d;border-radius:6px;padding:10px 12px;min-height:46px}
@@ -234,6 +235,9 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:
 let PLAYER=ls.get('cz_pid');if(!PLAYER){PLAYER=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));ls.set('cz_pid',PLAYER)}
 let NAME=ls.get('cz_name')||'';
 const unl=new Set(['chef']);try{JSON.parse(localStorage.getItem('cz_unl')||'[]').forEach(k=>{if(HE[k])unl.add(k)})}catch(e){}
+const TRY=3;let tried={};try{tried=JSON.parse(localStorage.getItem('cz_try')||'{}')||{}}catch(e){}
+const tryLeft=k=>unl.has(k)?Infinity:Math.max(0,TRY-(tried[k]||0));
+if(tryLeft(sel)<=0)sel='chef';
 if(!unl.has(sel))sel='chef';
 
 let S,state='menu',last=0,keys={},js=null,best=0;
@@ -502,7 +506,9 @@ const mb=$('mu');function setMute(m){muted=m;mb.textContent=m?'Mudo':'Som';mb.se
 setMute(muted);mb.addEventListener('click',()=>{initAudio();setMute(!muted)});
 
 function show(id){['menu','lvl','pause','over','rank','skp'].forEach(o=>$(o).classList.toggle('on',o===id))}
-function start(){initAudio();newGame();startPhase(0);state='play';js=null;show(null);$('hud').classList.add('on');$('bb').style.display='none';hud();S.pts=5;openLevel()}
+function start(){if(!unl.has(sel)){if(tryLeft(sel)<=0){const k=sel;sel='chef';try{localStorage.setItem('cz_hero',sel)}catch(_){}state='menu';$('hud').classList.remove('on');heroes();show('menu');msg('Seus testes grátis com '+HE[k].n+' acabaram. Peça o '+HE[k].menu+' para liberar de vez!','var(--gold)');return}
+tried[sel]=(tried[sel]||0)+1;try{localStorage.setItem('cz_try',JSON.stringify(tried))}catch(_){}heroes()}
+initAudio();newGame();startPhase(0);state='play';js=null;show(null);$('hud').classList.add('on');$('bb').style.display='none';hud();S.pts=5;openLevel()}
 function statVal(id){const t=S.stat[id];return id==='atk'?'+'+Math.round(t*12)+'%':id==='hp'?S.p.max+' de vida':id==='def'?'-'+Math.min(60,t*6)+'% de dano':id==='spd'?'+'+t*6+'%':'+'+Math.round(t*12)+'%'}
 function renderLevel(){$('lvt').textContent=S.lv===1?'Monte seu herói!':'Subiu de nível! Nv '+S.lv;$('lvp').textContent=S.pts?('Você tem '+S.pts+(S.pts>1?' pontos':' ponto')+' para distribuir'):'Pontos distribuídos!';
 $('cards').innerHTML=STATS.map(t=>`<div class="srow"><div><b>${t.n}: ${statVal(t.id)}</b><small>${t.d}</small></div><button class="plus" data-s="${t.id}" aria-label="Aumentar ${t.n}" ${S.pts&&!(SCAP[t.id]&&S.stat[t.id]>=SCAP[t.id])?'':'disabled'}>+</button></div>`).join('');
@@ -533,8 +539,9 @@ const items=[S.hero.menu,...Object.keys(S.sk).filter(k=>S.sk[k].l>0).sort((a,b)=
 $('combo').innerHTML=items.length?'Seu combo desta partida: <b>'+items.join(' + ')+'</b>. Tudo isso existe no cardápio de verdade.':'Na próxima, escolha poderes do cardápio: Hot Furacão, Thunderclap, Milk Shake…';
 submitScore(win);
 show('over');updBest()}
-function heroes(){$('heroes').innerHTML=Object.keys(HE).map(k=>{const L=!unl.has(k);return `<button class="hr${L?' lock':''}" role="radio" aria-checked="${k===sel}" aria-disabled="${L}" data-h="${k}"><img src="${SP[HE[k].spr].toDataURL()}" alt=""><b>${HE[k].n}</b><small>${L?'Bloqueado. Vem no pedido do '+HE[k].menu+'.':HE[k].d}</small></button>`}).join('')}
-$('heroes').addEventListener('click',e=>{const b=e.target.closest('.hr');if(!b)return;const k=b.dataset.h;if(!unl.has(k)){msg('Peça o '+HE[k].menu+' e digite o código que vem no pedido.','var(--mut)');$('code').focus();return}sel=k;try{localStorage.setItem('cz_hero',sel)}catch(_){}heroes()});
+function heroes(){$('heroes').innerHTML=Object.keys(HE).map(k=>{const L=!unl.has(k),n=tryLeft(k),T=L&&n>0;return `<button class="hr${L&&!T?' lock':''}${T?' trial':''}" role="radio" aria-checked="${k===sel}" aria-disabled="${L&&!T}" data-h="${k}"><img src="${SP[HE[k].spr].toDataURL()}" alt=""><b>${HE[k].n}</b>${T?`<span class="tb">TESTE GRÁTIS: ${n} de ${TRY}</span>`:''}<small>${L&&!T?'Testes acabaram. Vem no pedido do '+HE[k].menu+'.':HE[k].d}</small></button>`}).join('')}
+$('heroes').addEventListener('click',e=>{const b=e.target.closest('.hr');if(!b)return;const k=b.dataset.h;if(!unl.has(k)&&tryLeft(k)<=0){msg('Seus testes com '+HE[k].n+' acabaram. Peça o '+HE[k].menu+' e digite o código que vem no pedido.','var(--mut)');$('code').focus();return}
+if(!unl.has(k))msg('Teste grátis! Você tem '+tryLeft(k)+(tryLeft(k)>1?' partidas':' partida')+' com '+HE[k].n+'. Para liberar de vez, peça o '+HE[k].menu+'.','var(--gold)');else msg('');sel=k;try{localStorage.setItem('cz_hero',sel)}catch(_){}heroes()});
 function msg(t,c){const m=$('codemsg');m.textContent=t;m.style.color=c||'var(--ink)'}
 $('codef').addEventListener('submit',async e=>{e.preventDefault();const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<6){msg('Digite o código completo.','#ff8a8a');return}
 msg('Conferindo…','var(--mut)');let k;try{k=await rpc('redeem_code',{p_code:c})}catch(_){msg('Sem conexão. Tente de novo em instantes.','#ff8a8a');return}
