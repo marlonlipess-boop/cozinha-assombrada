@@ -338,7 +338,7 @@ if(S.shake>0)S.shake-=f;
 hud();
 if(p.hp<=0){p.hp=0;hud();finish(false);return}
 if(S.end>0){S.end-=f;if(S.end<=0){finish(true);return}}
-if(S.xp>=S.next&&S.end<=0){S.xp-=S.next;S.lv++;S.pts+=2;S.next=Math.round(6+S.lv*5+S.lv*S.lv*.35);openLevel()}
+if(S.xp>=S.next&&S.end<=0){S.xp-=S.next;S.lv++;S.pts+=1;S.next=Math.round(6+S.lv*5+S.lv*S.lv*.35);openLevel()}
 }
 
 const hpf=$('hpf'),xpf=$('xpf'),tm=$('tm'),cvn=$('cv'),lvt=$('lv'),bbf=$('bbf');
